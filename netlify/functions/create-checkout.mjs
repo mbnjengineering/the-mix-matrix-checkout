@@ -45,6 +45,13 @@ export async function handler(event) {
     return reply(500, { error: "Stripe is not configured yet. Please try again later." });
   }
 
+  // Never let a review deploy charge against an inherited live Stripe key.
+  let hostname = "";
+  try { hostname = new URL(event.rawUrl || "https://" + (event.headers?.host || "")).hostname; } catch {}
+  if (process.env.CONTEXT === "deploy-preview" || /^deploy-preview-\d+--themixmatrixcheckout\.netlify\.app$/.test(hostname)) {
+    return reply(409, { error: "Review preview only. Project payments must be configured separately in test mode." });
+  }
+
   try {
     const payload = JSON.parse(event.body || "{}");
     const purchase = validatePurchase(payload);
