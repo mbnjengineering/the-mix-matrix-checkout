@@ -54,6 +54,8 @@ function render(p){
   const progress=Math.min(100,Math.round(p.paidCents/p.totalCents*100));
   $("fill").style.width=progress+"%";$("progress").setAttribute("aria-valuenow",progress);
   $("status-note").textContent=p.review?"Your payment needs review. Contact The Mix Matrix before starting another payment.":p.canDeliver?"Paid in full. Final delivery is eligible after project approval.":p.canStart?"Your 50% deposit requirement is satisfied. Work can begin once your files are received and scheduling is confirmed.":"Work begins after the full 50% deposit and required files have been received. Final delivery requires full payment.";
+  const uploadPanel=$("upload-panel");
+  if(uploadPanel)uploadPanel.hidden=!(Number.isSafeInteger(p.paidCents)&&p.paidCents>0&&!p.review);
   const breakdown=$("breakdown");breakdown.replaceChildren();
   for(const item of p.lineItems)breakdown.append(row(item.name+" × "+item.quantity,money(item.amountCents)));
   breakdown.append(row(p.discountSummary||"Eligible savings",p.discountCents?"−"+money(p.discountCents):money(0),"total-row"),row("Agreed project total",money(p.totalCents),"total-row grand-total"));
