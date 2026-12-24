@@ -32,13 +32,14 @@ Stripe Checkout collects payment securely. Netlify Blobs stores quotes and the p
 
 | Variable | Value |
 | --- | --- |
-| `STRIPE_SECRET_KEY` | Existing production Stripe key. Leave unchanged during preview testing. |
+| `STRIPE_SECRET_KEY` | Legacy checkout Stripe key. Leave unchanged for safe rollback. |
+| `MIX_MATRIX_STRIPE_LIVE_KEY` | Dedicated restricted Stripe live key (`rk_live_`), Production only; Checkout Sessions Write, Payment Intents and Charges and Refunds Read. |
 | `MIX_MATRIX_STRIPE_TEST_KEY` | Dedicated restricted Stripe test key (`rk_test_`), Deploy Previews only. |
 | `SITE_URL` | Existing production origin, https://themixmatrixcheckout.netlify.app/. Leave unchanged during preview testing. |
 | `MIX_MATRIX_PREVIEW_URL` | Exact preview origin (e.g. https://deploy-preview-1--themixmatrixcheckout.netlify.app), Deploy Previews only. |
 | `MIX_MATRIX_PROJECT_SECRET` | Independently generated random 32-byte (64 hex character) secret; keep in approved secret storage. |
 | `MIX_MATRIX_ADMIN_KEY` | Different random 32-byte (64 hex character) access key. Save in your password manager, not in GitHub. This is entered on the private dashboard. |
-| `STRIPE_WEBHOOK_SECRET` | Production webhook signing secret. Leave unchanged during preview testing. |
+| `MIX_MATRIX_STRIPE_LIVE_WEBHOOK_SECRET` | Signing secret (`whsec_`) from the dedicated live webhook endpoint, Production only. |
 | `MIX_MATRIX_STRIPE_TEST_WEBHOOK_SECRET` | Signing secret (`whsec_`) from the test webhook endpoint, Deploy Previews only. |
 | `PROJECT_PAYMENTS_ENABLED` | Set to `true` only for the deployment context intended to use the new system. |
 
@@ -56,7 +57,7 @@ Netlify's new request-based Functions API supplies the Blobs runtime context. No
    - Cancel a pending Checkout and restart with a different amount; verify no money was credited. Test concurrent/duplicate payment requests, invalid and over-balance amounts, partial/full refunds, a failed payment, and a test webhook with an invalid signature. Confirm one Stripe session is active at a time.
    - Try accessing the dashboard without the key, and a project with an invalid token; both must refuse access. Test a custom quote and an owner-recorded historical payment.
    - Confirm no real transactions or real client emails have been generated in testing.
-6. After reviewing and approving, merge the branch, configure production versions of all secrets and a Stripe **live-mode** webhook for the production URL, and turn the production flag on. Verify the production site loads correct prices; run a live transaction only with explicit approval.
+6. After reviewing and approving, configure the dedicated restricted live Stripe key, live webhook signing secret, independent project and admin secrets, and enable the flag in Production only. Use the webhook endpoint `https://themixmatrixcheckout.netlify.app/.netlify/functions/stripe-webhook` with the same event list. Leave the legacy credentials unchanged. Merge the branch only after these settings are in place; verify the production site loads correct prices and owner dashboard. Run a real live transaction only with explicit approval.
 
 ### Previous clients
 
