@@ -22,7 +22,10 @@
           </a>
           <p class="eyebrow">Instant project total</p>
           <h1 id="page-title">Your sound, mapped out.</h1>
-          <p class="intro">Build your project service by service, see the exact total, and move straight to secure Stripe Checkout.</p>
+          <p class="intro">Build your project service by service, see the exact total, and choose how you want to pay.</p>
+          <div id="returning-project" class="returning-project" hidden>
+            <a class="quote-link" href="/project.html">Already booked? Manage project &amp; make a payment</a>
+          </div>
         </header>
 
         <noscript><p class="notice error">This calculator needs JavaScript enabled to create a secure Stripe checkout.</p></noscript>
@@ -77,7 +80,34 @@
             </div>
             <div id="line-items" class="line-items"><p class="empty-state">Choose one or more services to see your itemized total.</p></div>
             <div class="total-row"><span id="discount-label">Eligible savings</span><span id="discount">$0.00</span></div>
-            <div class="total-row grand-total"><span>Total due today</span><span id="total-copy">$0.00</span></div>
+            <div class="total-row grand-total"><span id="total-copy-label">Total due today</span><span id="total-copy">$0.00</span></div>
+            <div id="payment-options" class="payment-options" hidden>
+              <fieldset>
+                <legend>Choose how to pay</legend>
+                <label class="payment-choice">
+                  <input type="radio" name="payment-option" value="deposit" checked />
+                  <span><strong>50% deposit</strong><small>Work can begin once the deposit is paid.</small></span>
+                  <strong id="deposit-option">$0.00</strong>
+                </label>
+                <label class="payment-choice">
+                  <input type="radio" name="payment-option" value="full" />
+                  <span><strong>Pay in full</strong><small>Settle your entire project now.</small></span>
+                  <strong id="full-option">$0.00</strong>
+                </label>
+                <label class="payment-choice">
+                  <input type="radio" name="payment-option" value="flex" />
+                  <span><strong>Flexible payments</strong><small>Choose an amount toward your project.</small></span>
+                </label>
+                <label id="flex-amount-wrap" class="amount-control" hidden>Amount to pay today ($)
+                  <input id="flex-amount" type="number" inputmode="decimal" step="0.01" min="0.50" placeholder="0.00" />
+                </label>
+              </fieldset>
+              <div class="total-row due-now"><span>Due today</span><strong id="due-now">$0.00</strong></div>
+              <div class="total-row"><span>Balance after this payment</span><span id="after-payment">$0.00</span></div>
+              <div class="total-row"><span>Deposit still needed after payment</span><span id="deposit-after">$0.00</span></div>
+              <p id="deposit-message" class="policy-note"></p>
+              <p class="policy-note">Work begins when 50% of the total and required files are received, subject to scheduling. Final downloadable deliverables are released once the balance is paid in full. Save your private project link to make future payments.</p>
+            </div>
             <p class="checkout-note">For 1–2 mix songs, Dolby added to the mix receives 5% off. At 3+ mix songs, the better volume discount automatically applies instead. Prices are confirmed securely on the server before Stripe Checkout opens.</p>
             <button id="checkout-button" class="checkout-button" type="submit" disabled>
               Continue to secure payment <span aria-hidden="true">→</span>
@@ -103,3 +133,4 @@
     </main>
   </body>
 </html>
+
