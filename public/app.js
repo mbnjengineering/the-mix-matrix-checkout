@@ -246,7 +246,8 @@ function updateQuote() {
   totalCopyElement.textContent = money(quote.totalCents);
   discountElement.textContent = quote.discountCents > 0 ? `−${money(quote.discountCents)}` : "$0.00";
   discountLabelElement.textContent = quote.discountSummary || "Eligible savings";
-  checkoutButton.disabled = submitting || !hasItems || !updatePaymentOptions(quote.totalCents);
+  const paymentValid=updatePaymentOptions(quote.totalCents);
+  checkoutButton.disabled = submitting || !hasItems || !paymentValid || !!catalog.previewOnly;
   lineItemsElement.replaceChildren();
 
   if (!hasItems) {
@@ -280,6 +281,7 @@ detailField.addEventListener("input", () => {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   setError("");
+  if(catalog.previewOnly){setError("Review preview only. No payments are enabled here yet.");return;}
   if (!form.reportValidity()) return;
 
   const quote = clientQuote();
@@ -339,7 +341,8 @@ async function loadCatalog() {
       optionPanel.hidden=false;
       document.querySelector("#returning-project").hidden=false;
       document.querySelector("#total-copy-label").textContent="Locked project total";
-      checkoutButton.textContent="Continue to project & pay";
+      checkoutButton.textContent=catalog.previewOnly?"Preview only — payments disabled":"Continue to project & pay";
+      if(catalog.previewOnly)setError("Review the payment options and totals. Stripe test configuration is required before payments can be made.");
     }
     renderServices();
     customProjectLink.href = `mailto:${catalog.customProjectEmail}?subject=Custom%20project%20quote`;
