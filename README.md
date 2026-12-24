@@ -25,7 +25,7 @@ Stripe Checkout collects payment securely. Netlify Blobs stores quotes and the p
 
 ## Deployment checklist — test before enabling production
 
-**Current production behavior stays unchanged by default.** Until `PROJECT_PAYMENTS_ENABLED=true`, the legacy full-pay checkout works at the same address and the new client-payment features remain hidden. Do not turn on the flag before every other setting, test-mode test and approval is complete.
+**Current production behavior stays unchanged by default.** Until `PROJECT_PAYMENTS_ENABLED=true`, the legacy full-pay checkout works at the same address and the new client-payment features remain hidden in production. A Netlify Deploy Preview with the flag off displays the proposed payment choices but disables checkout for safe review. Do not turn on the flag before every other setting, test-mode test and approval is complete.
 
 1. Open the review branch or draft PR in GitHub. Use Netlify's Deploy Preview or a separate test project linked to the branch. The existing public address is https://themixmatrixcheckout.netlify.app/.
 2. In Netlify **Project configuration → Environment variables**, set these for the *Functions* scope and the appropriate context. Use test-only values in Deploy Previews. Do not show any secret to ChatGPT or commit them to GitHub.
