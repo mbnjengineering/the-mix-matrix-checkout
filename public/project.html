@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+  <title>My project · The Mix Matrix</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/project.js"></script>
+</head>
+<body>
+<main class="page-shell">
+  <section class="booking-card portal-card" aria-labelledby="page-title">
+    <header class="brand-header">
+      <a class="brand" href="https://themixmatrix.carrd.co/" aria-label="Back to The Mix Matrix"><span class="brand-mark" aria-hidden="true">MM</span><span>The Mix Matrix</span></a>
+      <p class="eyebrow" style="margin-top:30px">Your project</p>
+      <h1 id="page-title">Project &amp; payments.</h1>
+      <p class="intro">See your balance, make a payment, and keep track of your deposit.</p>
+    </header>
+    <section id="access-panel" class="portal-section" hidden>
+      <h2>Open your private project link</h2>
+      <p class="policy-note">Paste the private project link you saved after booking, or ask The Mix Matrix to resend it. Each project has its own secure link.</p>
+      <form id="access-form" style="margin-top:18px">
+        <label>Project link<input class="portal-field" id="access-link" type="text" required autocomplete="off" spellcheck="false" placeholder="Paste your link"></label>
+        <button class="checkout-button" style="margin-top:12px" type="submit">Open project</button>
+      </form>
+      <p><a class="quote-link" href="mailto:mbnj.engineering@gmail.com?subject=Please%20resend%20my%20project%20link">Request my project link</a></p>
+    </section>
+    <p id="message" class="form-message" role="status" aria-live="polite"></p>
+    <section id="project-panel" hidden>
+      <div class="portal-actions">
+        <button id="copy-link" class="secondary-button" type="button">Copy private project link</button>
+        <button id="refresh" class="secondary-button" type="button">Refresh balance</button>
+      </div>
+      <p class="policy-note">Save this link for future payments. Anyone with it can view the project and pay toward it; keep it private.</p>
+      <div class="portal-status" id="status"></div>
+      <div class="portal-grid">
+        <div class="metric"><span>Locked project total</span><strong id="project-total"></strong></div>
+        <div class="metric accent"><span>Recorded payments</span><strong id="paid"></strong></div>
+        <div class="metric"><span>Remaining balance</span><strong id="balance"></strong></div>
+        <div class="metric"><span>Deposit still needed</span><strong id="deposit-needed"></strong></div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Project paid" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="progress-fill" id="fill"></div></div>
+      <p id="status-note" class="policy-note"></p>
+      <section class="portal-section">
+        <h2>Project breakdown</h2>
+        <div id="breakdown"></div>
+      </section>
+      <section class="portal-section" id="pay-panel" hidden>
+        <h2>Make a payment</h2>
+        <p id="payment-message" class="policy-note"></p>
+        <form id="pay-form" style="margin-top:15px">
+          <div class="portal-actions" id="amount-buttons">
+            <button id="deposit-button" type="button" class="secondary-button">Pay remaining deposit</button>
+            <button id="full-button" type="button" class="secondary-button">Pay full balance</button>
+          </div>
+          <label class="amount-control">Amount to pay ($)<input id="amount" type="number" min="0.50" step="0.01" inputmode="decimal" required></label>
+          <button id="pay" type="submit" class="checkout-button">Continue to secure payment</button>
+          <button id="cancel-pending" type="button" class="secondary-button" style="margin-top:12px" hidden>Cancel pending checkout / change amount</button>
+        </form>
+      </section>
+      <section class="portal-section">
+        <h2>Payment history</h2>
+        <div id="history"></div>
+      </section>
+    </section>
+    <footer class="card-footer"><span>Secure payment by Stripe</span><a href="/">Book another project</a><a href="https://themixmatrix.carrd.co/">Return to The Mix Matrix</a></footer>
+  </section>
+</main>
+</body>
+</html>
