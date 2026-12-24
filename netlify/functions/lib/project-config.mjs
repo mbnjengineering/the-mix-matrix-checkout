@@ -25,6 +25,14 @@ export function stripeDeployment(requestUrl, env=process.env) {
     throw new ProjectError("Live payment keys are allowed only on the existing production checkout.",503);
   return {key,webhookSecret,site,mode};
 }
+// Expose the upgraded checkout only when its complete deployment settings are present.
+export function projectPaymentsReady(requestUrl,env=process.env) {
+  if(env.PROJECT_PAYMENTS_ENABLED!=="true")return false;
+  try {
+    const {key,webhookSecret}=stripeDeployment(requestUrl,env);
+    return Boolean(key&&webhookSecret?.startsWith("whsec_")&&env.MIX_MATRIX_PROJECT_SECRET?.length>=32&&env.MIX_MATRIX_ADMIN_KEY?.length>=32&&env.MIX_MATRIX_PROJECT_SECRET!==env.MIX_MATRIX_ADMIN_KEY);
+  }catch{return false;}
+}
 export function config(req) {
   const {key,webhookSecret,site,mode}=stripeDeployment(req.url);
   const secret=process.env.MIX_MATRIX_PROJECT_SECRET;
