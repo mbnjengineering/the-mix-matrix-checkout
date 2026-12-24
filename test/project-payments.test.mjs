@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {quoteFor} from "../netlify/functions/lib/catalog.mjs";
 import {depositFor,projectIdFor,tokenFor,secureEqual,summary,makeProject,validateAmount,reconcileAttempt,publicProject} from "../netlify/functions/lib/project-core.mjs";
 import {create,load,reconcile,startPayment,cancelPending,authenticate} from "../netlify/functions/lib/project-store.mjs";
-import {stripeDeployment} from "../netlify/functions/lib/project-config.mjs";
+import {stripeDeployment,projectPaymentsReady} from "../netlify/functions/lib/project-config.mjs";
 
 const stem="multitrack-stem-mixing",two="2track-mixing",master="mastering",dolby="dolby-atmos";
 const quote=(...items)=>quoteFor({requestedItems:items.map(([id,quantity])=>({id,quantity}))});
@@ -158,4 +158,13 @@ test("production uses a separate restricted live key and webhook; legacy credent
 test("mismatched preview origin and production route in deploy-preview context fail closed",()=>{
   assert.throws(()=>stripeDeployment("https://other.example",configEnv),/origin/);
   assert.throws(()=>stripeDeployment(testProduction,{...configEnv,CONTEXT:"deploy-preview"}),/origin/);
+});
+
+test("unconfigured production falls back to original checkout; complete config enables it",()=>{
+ const env={...configEnv,PROJECT_PAYMENTS_ENABLED:"true",MIX_MATRIX_PROJECT_SECRET:"a".repeat(64),MIX_MATRIX_ADMIN_KEY:"b".repeat(64)};
+ assert.equal(projectPaymentsReady(testProduction,env),true);
+ assert.equal(projectPaymentsReady(testProduction,{...env,MIX_MATRIX_STRIPE_LIVE_KEY:undefined}),false);
+ assert.equal(projectPaymentsReady(testProduction,{...env,MIX_MATRIX_STRIPE_LIVE_WEBHOOK_SECRET:undefined}),false);
+ assert.equal(projectPaymentsReady(testProduction,{...env,MIX_MATRIX_ADMIN_KEY:undefined}),false);
+ assert.equal(projectPaymentsReady(testPreview,env),true);
 });
