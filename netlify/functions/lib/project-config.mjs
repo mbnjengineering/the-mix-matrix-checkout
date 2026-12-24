@@ -37,8 +37,18 @@ export function config(req) {
   const {key,webhookSecret,site,mode}=stripeDeployment(req.url);
   const secret=process.env.MIX_MATRIX_PROJECT_SECRET;
   const adminKey=process.env.MIX_MATRIX_ADMIN_KEY;
-  if (!enabled()||!key||!secret||secret.length<32||!adminKey||adminKey.length<32||!webhookSecret||!webhookSecret.startsWith("whsec_")||secret===adminKey)
+  const issues=[];
+  if(!enabled())issues.push("PROJECT_PAYMENTS_ENABLED not true");
+  if(!key)issues.push("Stripe key unavailable");
+  if(!secret||secret.length<32)issues.push("MIX_MATRIX_PROJECT_SECRET missing or too short");
+  if(!adminKey||adminKey.length<32)issues.push("MIX_MATRIX_ADMIN_KEY missing or too short");
+  if(!webhookSecret||!webhookSecret.startsWith("whsec_"))issues.push(mode==="live"?"MIX_MATRIX_STRIPE_LIVE_WEBHOOK_SECRET missing or invalid format":"MIX_MATRIX_STRIPE_TEST_WEBHOOK_SECRET missing or invalid format");
+  if(secret&&secret===adminKey)issues.push("Project and admin keys must differ");
+  if(issues.length){
+    // Only report names of failed configuration checks. Never log the values.
+    console.warn("MIX_MATRIX_SETUP_CHECK: "+issues.join("; "));
     throw new ProjectError("Project payments are not available yet. Please contact The Mix Matrix.",503);
+  }
   return {secret,adminKey,webhookSecret,site,mode,stripe:new Stripe(key,{maxNetworkRetries:1}),
     store:getStore({name:"mix-matrix-projects-"+mode,consistency:"strong"})};
 }
