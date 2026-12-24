@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import {projectPaymentsReady} from "./lib/project-config.mjs";
 import { quoteFor } from "./lib/catalog.mjs";
 import { projectDetailMetadata, RequestValidationError, validatePurchase } from "./lib/validation.mjs";
 
@@ -37,7 +38,7 @@ export async function handler(event) {
     return reply(405, { error: "Method not allowed." });
   }
 
-  if (process.env.PROJECT_PAYMENTS_ENABLED === "true") {
+  if (projectPaymentsReady(event.rawUrl || "https://" + (event.headers?.host || ""))) {
     return reply(409, { error: "Please refresh the calculator to use project payments." });
   }
 
