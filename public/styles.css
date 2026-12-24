@@ -188,3 +188,18 @@ textarea { resize: vertical; min-height: 124px; line-height: 1.5; }
 .admin-link { display:block; color:var(--accent-bright); overflow-wrap:anywhere; margin:10px 0; }
 @media(max-width:780px){.admin-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.portal-grid,.admin-metrics {gap:8px}.metric{padding:12px}.payment-choice{padding:10px;gap:8px}.portal-table td,.portal-table th{padding:10px 4px}}
+
+/* Studio-only deadline queue. Distinct from payment status. */
+.studio-queue {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:22px 0; padding:16px 18px; border:1px solid var(--line); border-radius:14px; background:rgba(165,171,100,.06)}
+.studio-queue h2 {margin:0 0 7px;font-size:1.15rem}
+.studio-queue p {margin:0;color:var(--muted);font-size:.91rem}
+.studio-queue-actions {display:flex;gap:8px;flex-wrap:wrap}
+.studio-queue .deadline-overdue,.portal-table .deadline-overdue {color:#f5b0a7;font-weight:800}
+.portal-table .deadline-today {color:var(--accent-bright);font-weight:800}
+.studio-workflow {padding:16px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+.studio-workflow h3 {margin:0;color:var(--text);font-size:1.02rem}
+.studio-workflow form {margin-top:8px}
+.studio-workflow .input-grid {margin-top:12px}
+.studio-workflow .checkout-button {width:auto}
+.studio-workflow input[type=date] {color-scheme:dark}
+.admin-card .portal-table {min-width:870px}

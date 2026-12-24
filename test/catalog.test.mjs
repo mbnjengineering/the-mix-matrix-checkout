@@ -4,10 +4,10 @@ import { quoteFor } from "../netlify/functions/lib/catalog.mjs";
 import { projectDetailMetadata, RequestValidationError, validatePurchase } from "../netlify/functions/lib/validation.mjs";
 
 test("the server catalog returns the approved service total", () => {
-  const quote = quoteFor([
+  const quote = quoteFor({requestedItems:[
     { id: "multitrack-stem-mixing", quantity: 2 },
     { id: "mastering", quantity: 2 }
-  ]);
+  ]});
 
   assert.equal(quote.subtotalCents, 70000);
   assert.equal(quote.discountCents, 0);
@@ -22,8 +22,8 @@ test("the server catalog returns the approved service total", () => {
 });
 
 test("the server rejects client-invented services and empty carts", () => {
-  assert.throws(() => quoteFor([{ id: "secret-discount", quantity: 1 }]), /unavailable service/);
-  assert.throws(() => quoteFor([{ id: "mastering", quantity: 0 }]), /Choose at least one/);
+  assert.throws(() => quoteFor({requestedItems:[{ id: "secret-discount", quantity: 1 }]}), /unavailable service/);
+  assert.throws(() => quoteFor({requestedItems:[{ id: "mastering", quantity: 0 }]}), /Choose at least one/);
 });
 
 test("customer data is validated before a Checkout Session can be made", () => {

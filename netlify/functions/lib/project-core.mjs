@@ -52,6 +52,22 @@ export function publicProject(p) {
       date:a.paidAt||a.createdAt,refundedCents:a.refundedCents||0,method:a.method||"Stripe"
     })),pendingAmountCents:activeAttempt(p)?.amountCents||0};
 }
+// Private studio workflow is deliberately separate from payment eligibility.
+export const WORK_STATUSES = Object.freeze(["Not scheduled","Waiting on files","Ready to mix","In progress","Revisions","Complete"]);
+export function validateWorkflow(workStatus,dueDate) {
+  if(!WORK_STATUSES.includes(workStatus))throw new ProjectError("Choose a valid work status.");
+  if(dueDate!==null && (typeof dueDate!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) ||
+    !Number.isFinite(Date.parse(dueDate+"T12:00:00Z")) || new Date(dueDate+"T12:00:00Z").toISOString().slice(0,10)!==dueDate ||
+    dueDate<"1000-01-01" || dueDate>"9998-12-31"))
+    throw new ProjectError("Enter a valid deadline or leave it blank.");
+  return {workStatus,dueDate};
+}
+export function studioWorkflow(p) {
+  return {workStatus:p.workflow?.workStatus ?? "Not scheduled",dueDate:p.workflow?.dueDate ?? null};
+}
+export function adminProject(p,url) {
+  return {...publicProject(p),...studioWorkflow(p),url};
+}
 export function reconcileAttempt(project,attempt,session) {
   const a={...attempt};
   if (session.metadata?.project_id!==project.id || session.metadata?.attempt_id!==attempt.id ||
