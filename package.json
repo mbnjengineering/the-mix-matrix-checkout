@@ -8,9 +8,11 @@
     "dev": "netlify dev"
   },
   "dependencies": {
-    "stripe": "^18.0.0"
+    "stripe": "^18.0.0",
+    "@netlify/blobs": "^11.1.15"
   },
   "devDependencies": {
     "netlify-cli": "^23.0.0"
   }
 }
+

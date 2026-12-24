@@ -14,6 +14,36 @@ const formMessage = document.querySelector("#form-message");
 const customProjectLink = document.querySelector("#custom-project-link");
 
 let catalog;
+let submitting = false;
+let bookingKey;
+const optionPanel=document.querySelector("#payment-options");
+const flexField=document.querySelector("#flex-amount");
+const flexWrap=document.querySelector("#flex-amount-wrap");
+const optionValue=()=>form.querySelector('input[name="payment-option"]:checked').value;
+const cents=value=>{const raw=String(value).trim(); return /^\d+(?:\.\d{1,2})?$/.test(raw)?Math.round(Number(raw)*100):NaN;};
+function selectedAmount(total){
+  const choice=optionValue();
+  return choice==="full"?total:choice==="deposit"?Math.ceil(total/2):cents(flexField.value);
+}
+function validAmount(amount,total){return Number.isSafeInteger(amount)&&amount>=50&&amount<=total&&(total-amount===0||total-amount>=50);}
+function updatePaymentOptions(total) {
+  if(!catalog.projectPaymentsEnabled)return true;
+  const amount=selectedAmount(total),deposit=Math.ceil(total/2);
+  const valid=validAmount(amount,total);
+  flexWrap.hidden=optionValue()!=="flex";
+  flexField.max=(total/100).toFixed(2);
+  flexField.required=!flexWrap.hidden;
+  document.querySelector("#deposit-option").textContent=money(deposit);
+  document.querySelector("#full-option").textContent=money(total);
+  document.querySelector("#due-now").textContent=valid?money(amount):"—";
+  document.querySelector("#after-payment").textContent=valid?money(total-amount):"—";
+  document.querySelector("#deposit-after").textContent=valid?money(Math.max(0,deposit-amount)):"—";
+  document.querySelector("#deposit-message").textContent=!total?"Select a service to calculate your deposit.":!valid?"Enter at least $0.50, no more than the project total; leave at least $0.50 or pay in full.":amount>=deposit?"This payment meets the deposit requirement.":"Your project remains pending until the remaining deposit has been paid.";
+  return valid;
+}
+function randomKey(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");}
+optionPanel.addEventListener("change",()=>catalog&&updateQuote());
+flexField.addEventListener("input",()=>catalog&&updateQuote());
 const quantities = new Map();
 
 function money(cents) {
@@ -216,7 +246,8 @@ function updateQuote() {
   totalCopyElement.textContent = money(quote.totalCents);
   discountElement.textContent = quote.discountCents > 0 ? `−${money(quote.discountCents)}` : "$0.00";
   discountLabelElement.textContent = quote.discountSummary || "Eligible savings";
-  checkoutButton.disabled = !hasItems;
+  const paymentValid=updatePaymentOptions(quote.totalCents);
+  checkoutButton.disabled = submitting || !hasItems || !paymentValid || !!catalog.previewOnly;
   lineItemsElement.replaceChildren();
 
   if (!hasItems) {
@@ -250,6 +281,7 @@ detailField.addEventListener("input", () => {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   setError("");
+  if(catalog.previewOnly){setError("Review preview only. No payments are enabled here yet.");return;}
   if (!form.reportValidity()) return;
 
   const quote = clientQuote();
@@ -259,8 +291,10 @@ form.addEventListener("submit", async (event) => {
   }
 
   const originalButtonText = checkoutButton.innerHTML;
+  if(catalog.projectPaymentsEnabled&&!validAmount(selectedAmount(quote.totalCents),quote.totalCents)){setError("Enter a valid payment amount.");return;}
+  submitting=true;
   checkoutButton.disabled = true;
-  checkoutButton.textContent = "Opening secure checkout…";
+  checkoutButton.textContent = catalog.projectPaymentsEnabled?"Creating project…":"Opening secure checkout…";
   const payload = {
     customerName: document.querySelector("#customer-name").value,
     customerEmail: document.querySelector("#customer-email").value,
@@ -269,6 +303,18 @@ form.addEventListener("submit", async (event) => {
   };
 
   try {
+    if(catalog.projectPaymentsEnabled){
+      // Keep the same unguessable key for retries on this page.
+      bookingKey ||= randomKey();
+      const response=await fetch("/api/projects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,action:"create",bookingKey})});
+      const result=await response.json();
+      if(!response.ok||!result.url)throw new Error(result.error||"Could not create project.");
+      const portal=new URL(result.url);
+      const amount=selectedAmount(quote.totalCents);
+      try {sessionStorage.setItem("mm-project-due:"+result.project.id,String(amount));}catch{}
+      window.location.assign(portal.href);
+      return;
+    }
     const response = await fetch("/api/create-checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -278,6 +324,7 @@ form.addEventListener("submit", async (event) => {
     if (!response.ok || !result.url) throw new Error(result.error || "Could not start checkout.");
     window.location.assign(result.url);
   } catch (error) {
+    submitting=false;
     setError(error instanceof Error ? error.message : "Could not start checkout. Please try again.");
     checkoutButton.innerHTML = originalButtonText;
     updateQuote();
@@ -290,6 +337,13 @@ async function loadCatalog() {
     if (!response.ok) throw new Error("Catalog unavailable");
     catalog = await response.json();
     if (!Array.isArray(catalog.services) || catalog.services.length === 0) throw new Error("Catalog unavailable");
+    if(catalog.projectPaymentsEnabled){
+      optionPanel.hidden=false;
+      document.querySelector("#returning-project").hidden=false;
+      document.querySelector("#total-copy-label").textContent="Locked project total";
+      checkoutButton.textContent=catalog.previewOnly?"Preview only — payments disabled":"Continue to project & pay";
+      if(catalog.previewOnly)setError("Review the payment options and totals. Stripe test configuration is required before payments can be made.");
+    }
     renderServices();
     customProjectLink.href = `mailto:${catalog.customProjectEmail}?subject=Custom%20project%20quote`;
     updateQuote();
@@ -306,3 +360,4 @@ async function loadCatalog() {
 }
 
 loadCatalog();
+

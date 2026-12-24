@@ -5,12 +5,18 @@ export async function handler(event) {
     return { statusCode: 405, headers: { Allow: "GET" }, body: "Method Not Allowed" };
   }
 
+  const enabled = process.env.PROJECT_PAYMENTS_ENABLED === "true";
+  let hostname = "";
+  try { hostname = new URL(event.rawUrl || "https://" + (event.headers?.host || "")).hostname; } catch {}
+  const review = process.env.CONTEXT === "deploy-preview" || /^deploy-preview-\d+--themixmatrixcheckout\.netlify\.app$/.test(hostname);
+  const previewOnly = review && !enabled;
   return {
     statusCode: 200,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, max-age=300"
+      "Cache-Control": "no-store"
     },
-    body: JSON.stringify(publicCatalog())
+    body: JSON.stringify({...publicCatalog(), projectPaymentsEnabled: enabled || previewOnly, previewOnly})
   };
 }
+
