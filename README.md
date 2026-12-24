@@ -70,3 +70,5 @@ Pre-upgrade Stripe payments are not automatically migrated. For an existing proj
 Keep the dashboard access key private. Use the dashboard to reconcile individual Stripe records; an automated webhook retry or explicit verification is needed if a delivery fails. Monthly totals use payment dates in America/New_York and current net credits, so they are not fee-adjusted payout or accounting statements. For growing volume, monitor Netlify usage and migrate project lists to an indexed database if needed. Configure abuse/rate limiting appropriate to your site's traffic before broad public promotion. Back up records and retain Stripe as authoritative evidence of transactions.
 
 No new recurring email service, Airtable or Make account is required. Reminder sending remains your decision.
+
+If the dashboard reports an incomplete setup, correct the named production setting in Netlify and rebuild. The setup check reports setting names and validation conditions only, never secret values.
