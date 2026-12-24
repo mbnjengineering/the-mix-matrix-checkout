@@ -37,6 +37,10 @@ export async function handler(event) {
     return reply(405, { error: "Method not allowed." });
   }
 
+  if (process.env.PROJECT_PAYMENTS_ENABLED === "true") {
+    return reply(409, { error: "Please refresh the calculator to use project payments." });
+  }
+
   if (!process.env.STRIPE_SECRET_KEY) {
     return reply(500, { error: "Stripe is not configured yet. Please try again later." });
   }
@@ -100,3 +104,4 @@ export async function handler(event) {
     return reply(500, { error: "We could not start secure checkout. Please try again." });
   }
 }
+
