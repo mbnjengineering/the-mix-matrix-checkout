@@ -8,16 +8,18 @@ function parseOrigin(raw) {
   try { const url=new URL(raw); if(url.protocol==="https:"||url.hostname==="localhost") return url.origin; } catch {}
   throw new ProjectError("The project payment system is not configured.",503);
 }
-// Dedicated preview variables avoid changing or inheriting the existing production Stripe credentials.
+// Dedicated project-payment keys in each mode preserve the legacy checkout credentials for rollback.
 export function stripeDeployment(requestUrl, env=process.env) {
   const requestOrigin=new URL(requestUrl).origin;
   const production=requestOrigin===PRODUCTION_ORIGIN && (!env.CONTEXT||env.CONTEXT==="production");
-  const site=parseOrigin(production ? env.SITE_URL : env.MIX_MATRIX_PREVIEW_URL || env.DEPLOY_PRIME_URL);
-  const key=production ? env.STRIPE_SECRET_KEY : env.MIX_MATRIX_STRIPE_TEST_KEY;
-  const webhookSecret=production ? env.STRIPE_WEBHOOK_SECRET : env.MIX_MATRIX_STRIPE_TEST_WEBHOOK_SECRET;
+  const site=parseOrigin(production ? PRODUCTION_ORIGIN : env.MIX_MATRIX_PREVIEW_URL || env.DEPLOY_PRIME_URL);
+  const key=production ? env.MIX_MATRIX_STRIPE_LIVE_KEY : env.MIX_MATRIX_STRIPE_TEST_KEY;
+  const webhookSecret=production ? env.MIX_MATRIX_STRIPE_LIVE_WEBHOOK_SECRET : env.MIX_MATRIX_STRIPE_TEST_WEBHOOK_SECRET;
   if (requestOrigin!==site) throw new ProjectError("Project payment origin is not configured for this deploy.",503);
   if (!production && !/^(sk|rk)_test_/.test(key||""))
     throw new ProjectError("Preview deployments require a dedicated Stripe test key.",503);
+  if (production && !/^rk_live_/.test(key||""))
+    throw new ProjectError("Production requires a dedicated restricted Stripe live key.",503);
   const mode=/^(sk|rk)_test_/.test(key||"")?"test":"live";
   if (mode==="live" && !production)
     throw new ProjectError("Live payment keys are allowed only on the existing production checkout.",503);
