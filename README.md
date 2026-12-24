@@ -72,3 +72,6 @@ Keep the dashboard access key private. Use the dashboard to reconcile individual
 No new recurring email service, Airtable or Make account is required. Reminder sending remains your decision.
 
 If the dashboard reports an incomplete setup, correct the named production setting in Netlify and rebuild. The setup check reports setting names and validation conditions only, never secret values.
+
+### Studio deadlines (private)
+The dashboard's **Studio workload** shows overdue, upcoming and unscheduled open projects. Open **Details**, choose a work status and optional date, and save. Older projects start as Not scheduled; no dates are guessed. Deadline/work status is admin-only, independent of the verified payment status and deposit/final-payment eligibility. No client email, payment or automatic delivery is triggered. Use **Add to Google Calendar** after saving to prefill a private all-day event, choose your Mix Matrix calendar, and save it there with 3-day and 1-day reminders. The link does not sync future date/status changes; edit or remove the existing calendar event when work changes or is complete. Calendar details do not contain client payment links, emails, balances, or guests.

@@ -11,7 +11,7 @@
   <header class="brand-header"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">MM</span><span>The Mix Matrix</span></a>
     <p class="eyebrow" style="margin-top:30px">Private studio dashboard</p>
     <h1 id="page-title">Projects &amp; revenue.</h1>
-    <p class="intro">Track deposits, remaining balances, and payments across your projects.</p>
+    <p class="intro">Track mix deadlines, project progress and payments in one place.</p>
   </header>
   <form id="login-form" style="max-width:480px">
     <label>Admin access key<input id="admin-key" type="password" class="admin-field" spellcheck="false" autocomplete="off" required></label>
@@ -29,16 +29,31 @@
       <div class="metric"><span>Monthly target remaining</span><strong id="goal"></strong></div>
     </div>
     <p class="policy-note">Payment totals reflect Stripe-confirmed payments plus owner-recorded external receipts, gross of Stripe fees and net of recorded refunds or voids. Quoted value includes projects awaiting deposits. Refresh an individual project to recheck its Stripe payments.</p>
+    <div class="studio-queue" aria-label="Work due">
+      <div><h2>Studio workload</h2><p id="deadline-summary" role="status" aria-live="polite"></p></div>
+      <div class="studio-queue-actions"><button id="show-overdue" class="secondary-button" type="button">Show overdue</button><button id="show-active" class="secondary-button" type="button">Show active</button></div>
+    </div>
     <div class="admin-toolbar">
       <h2 style="margin:0;font-size:1.2rem">Projects</h2>
       <div class="admin-filters">
         <input id="search" class="admin-field" type="search" placeholder="Search client or service" aria-label="Search projects">
-        <select id="filter" aria-label="Filter payment status" class="admin-field" style="width:auto"><option value="">All statuses</option><option>Awaiting deposit</option><option>Deposit met</option><option>Paid in full</option><option>Needs review</option></select>
+        <select id="filter" aria-label="Filter payment status" class="admin-field" style="width:auto"><option value="">All payment statuses</option><option>Awaiting deposit</option><option>Deposit met</option><option>Paid in full</option><option>Needs review</option></select>
+        <select id="work-filter" aria-label="Filter work" class="admin-field" style="width:auto"><option value="">All work</option><option value="active">Active projects</option><option value="overdue">Overdue</option><option value="upcoming">Due within 7 days</option><option value="unscheduled">No deadline</option><option value="complete">Complete</option></select>
       </div>
     </div>
-    <div class="table-wrap"><table class="portal-table"><thead><tr><th>Client / project</th><th>Total</th><th>Net paid</th><th>Owed</th><th>Payment status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="table-wrap"><table class="portal-table"><thead><tr><th>Client / project</th><th>Work status / deadline</th><th>Total</th><th>Net paid</th><th>Owed</th><th>Payment status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
     <p id="empty" class="policy-note" hidden>No matching projects.</p>
-    <section id="selected" class="portal-section" hidden><h2 id="selected-title"></h2><p id="selected-details" class="detail-text"></p><div id="selected-payments"></div>
+    <section id="selected" class="portal-section" hidden><h2 id="selected-title"></h2><p id="selected-details" class="detail-text"></p>
+      <section class="studio-workflow" aria-label="Private studio workflow">
+        <h3>Work status &amp; deadline</h3>
+        <form id="workflow-form">
+          <div class="input-grid"><label>Work status<select id="work-status" class="admin-field"></select></label>
+          <label>Mix / delivery deadline<input id="due-date" type="date" min="1000-01-01" max="9998-12-31" class="admin-field"></label></div>
+          <div class="portal-actions"><button id="save-workflow" class="checkout-button" type="submit">Save deadline &amp; status</button><a id="add-calendar" class="secondary-button" target="_blank" rel="noopener noreferrer" hidden>Add to Google Calendar</a></div>
+          <p class="policy-note">Only you can see these fields. Set a deadline once the deposit and files are ready. Add it to your private Mix Matrix calendar with reminders 3 days and 1 day before. If the deadline changes or the work is complete, update the calendar event too.</p>
+        </form>
+      </section>
+      <div id="selected-payments"></div>
       <details class="admin-quote">
         <summary>Record money already received outside this checkout</summary>
         <form id="external-form">

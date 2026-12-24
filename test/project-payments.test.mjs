@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {quoteFor} from "../netlify/functions/lib/catalog.mjs";
-import {depositFor,projectIdFor,tokenFor,secureEqual,summary,makeProject,validateAmount,reconcileAttempt,publicProject} from "../netlify/functions/lib/project-core.mjs";
-import {create,load,reconcile,startPayment,cancelPending,authenticate} from "../netlify/functions/lib/project-store.mjs";
+import {depositFor,projectIdFor,tokenFor,secureEqual,summary,makeProject,validateAmount,reconcileAttempt,publicProject,adminProject,validateWorkflow} from "../netlify/functions/lib/project-core.mjs";
+import {create,load,reconcile,startPayment,cancelPending,authenticate,setWorkflow} from "../netlify/functions/lib/project-store.mjs";
 import {stripeDeployment,projectPaymentsReady} from "../netlify/functions/lib/project-config.mjs";
 
 const stem="multitrack-stem-mixing",two="2track-mixing",master="mastering",dolby="dolby-atmos";
@@ -167,4 +167,52 @@ test("unconfigured production falls back to original checkout; complete config e
  assert.equal(projectPaymentsReady(testProduction,{...env,MIX_MATRIX_STRIPE_LIVE_WEBHOOK_SECRET:undefined}),false);
  assert.equal(projectPaymentsReady(testProduction,{...env,MIX_MATRIX_ADMIN_KEY:undefined}),false);
  assert.equal(projectPaymentsReady(testPreview,env),true);
+});
+
+test("studio workflow is private and old projects default to not scheduled",async()=>{
+  const {cfg,get,creations}=setup();const original=await init(cfg);
+  assert.equal(adminProject(original,"private").workStatus,"Not scheduled");
+  assert.equal(adminProject(original,"private").dueDate,null);
+  let p=await setWorkflow(cfg,id,"In progress","2027-01-15");
+  assert.equal(adminProject(p,"private").workStatus,"In progress");
+  assert.equal(adminProject(p,"private").dueDate,"2027-01-15");
+  assert.equal(publicProject(p).workStatus,undefined);assert.equal(publicProject(p).dueDate,undefined);
+  assert.equal(publicProject(p).workflow,undefined);
+  assert.deepEqual(p.attempts,original.attempts);assert.equal(p.totalCents,original.totalCents);assert.equal(creations(),0);
+  p=await setWorkflow(cfg,id,"Complete",null);
+  assert.equal(adminProject(await get(),"private").dueDate,null);
+  assert.equal(summary(p).canDeliver,false); // completing work never unlocks payment delivery
+});
+test("only real dates and allowed work statuses can be saved",()=>{
+  assert.deepEqual(validateWorkflow("Ready to mix","2028-02-29"),{workStatus:"Ready to mix",dueDate:"2028-02-29"});
+  for(const date of ["2027-02-29","2027-02-30","2027-13-01","2027-1-01","2027-01-01T00:00Z","",undefined,123])
+    assert.throws(()=>validateWorkflow("Ready to mix",date));
+  assert.throws(()=>validateWorkflow("Paid in full","2027-01-01"));
+});
+test("parallel studio and payment updates preserve both without duplicating charges",async()=>{
+  const {cfg,get,setPaid,creations}=setup();await init(cfg);
+  await Promise.all([startPayment(cfg,id,20000),setWorkflow(cfg,id,"In progress","2027-01-15")]);
+  setPaid("cs_1");
+  const [p]=await Promise.all([reconcile(cfg,id),setWorkflow(cfg,id,"Revisions","2027-01-15")]);
+  const final=await get();
+  assert.equal(summary(final).paidCents,20000);assert.equal(creations(),1);
+  assert.equal(adminProject(final,"private").workStatus,"Revisions");
+  assert.equal(adminProject(final,"private").dueDate,"2027-01-15");
+});
+
+test("admin workflow endpoint requires admin authentication and never exposes fields in customer response",async()=>{
+  const {cfg,get}=setup();await init(cfg);cfg.adminKey="admin-".repeat(10);
+  const {handleProjectRequest}=await import("../netlify/functions/projects.mjs");
+  const request=(action,body={},authorized=false)=>handleProjectRequest(new Request("https://example.invalid/api/projects",{
+    method:"POST",headers:{"Content-Type":"application/json",...(authorized?{Authorization:"Bearer "+cfg.adminKey}:{})},
+    body:JSON.stringify({action,id,...body})
+  }),()=>cfg);
+  const payload={workStatus:"In progress",dueDate:"2027-01-02",token:tokenFor(cfg.secret,id)};
+  let r=await request("admin-workflow",payload);assert.equal(r.status,401);
+  assert.equal((await get()).workflow,undefined);
+  r=await request("admin-workflow",payload,true);assert.equal(r.status,200);
+  assert.equal((await r.json()).project.dueDate,"2027-01-02");
+  r=await request("get",{token:payload.token});assert.equal(r.status,200);
+  const client=(await r.json()).project;assert.equal(client.dueDate,undefined);assert.equal(client.workStatus,undefined);
+  r=await request("admin-refresh",{},true);assert.equal((await r.json()).project.dueDate,"2027-01-02");
 });

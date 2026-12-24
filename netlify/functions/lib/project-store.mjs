@@ -1,6 +1,6 @@
 import { projectDetailMetadata } from "./validation.mjs";
 import { ProjectError, activeAttempt, summary, makeAttempt, validateAmount,
-  reconcileAttempt, tokenFor, secureEqual,validId } from "./project-core.mjs";
+  reconcileAttempt, tokenFor, secureEqual,validId,validateWorkflow } from "./project-core.mjs";
 
 const key=id=>"project/"+id;
 export async function load(store,id) {
@@ -90,6 +90,12 @@ export async function listProjects(cfg) {
   const {blobs}=await cfg.store.list({prefix:"project/"});
   const all=await Promise.all(blobs.map(b=>cfg.store.get(b.key,{type:"json",consistency:"strong"})));
   return all.filter(Boolean).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+}
+
+// Admin-only. The existing conditional write preserves concurrent payment updates.
+export async function setWorkflow(cfg,id,workStatus,dueDate) {
+  const workflow=validateWorkflow(workStatus,dueDate);
+  return update(cfg.store,id,p=>({...p,workflow}));
 }
 
 // An admin records money received outside this checkout (including old invoices).
