@@ -47,7 +47,9 @@ export function config(req) {
   if(issues.length){
     // Only report names of failed configuration checks. Never log the values.
     console.warn("MIX_MATRIX_SETUP_CHECK: "+issues.join("; "));
-    throw new ProjectError("Project payments are not available yet. Please contact The Mix Matrix.",503);
+    const isAdminDiagnostic=req.headers.get("authorization")?.startsWith("Bearer ");
+    // Return only non-sensitive setting names and validation conditions on dashboard requests.
+    throw new ProjectError(isAdminDiagnostic?"Setup incomplete: "+issues.join("; "):"Project payments are not available yet. Please contact The Mix Matrix.",503);
   }
   return {secret,adminKey,webhookSecret,site,mode,stripe:new Stripe(key,{maxNetworkRetries:1}),
     store:getStore({name:"mix-matrix-projects-"+mode,consistency:"strong"})};
