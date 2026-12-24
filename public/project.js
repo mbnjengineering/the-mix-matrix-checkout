@@ -8,7 +8,7 @@ function access(raw) {
   if(typeof raw!=="string")return null;
   let fragment=raw.trim();
   if(fragment.startsWith("https://")||fragment.startsWith("http://")){
-    try {const url=new URL(fragment);if(url.origin!==location.origin||url.pathname!=="/project.html")return null;fragment=url.hash.slice(1);}catch{return null;}
+    try {const url=new URL(fragment);if(url.origin!==location.origin||!["/project.html","/project"].includes(url.pathname))return null;fragment=url.hash.slice(1);}catch{return null;}
   }else fragment=fragment.replace(/^#/,"");
   const match=/^([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(fragment);
   return match?{id:match[1],token:match[2]}:null;
