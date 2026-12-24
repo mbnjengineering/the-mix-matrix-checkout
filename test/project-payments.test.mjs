@@ -144,14 +144,16 @@ test("external payment refuses pending Stripe checkout",async()=>{
 
 const testPreview="https://deploy-preview-1--themixmatrixcheckout.netlify.app";
 const testProduction="https://themixmatrixcheckout.netlify.app";
-const configEnv={SITE_URL:testProduction,MIX_MATRIX_PREVIEW_URL:testPreview,STRIPE_SECRET_KEY:"sk_live_fake",STRIPE_WEBHOOK_SECRET:"whsec_fake_live",MIX_MATRIX_STRIPE_TEST_KEY:"rk_test_fake",MIX_MATRIX_STRIPE_TEST_WEBHOOK_SECRET:"whsec_fake_test"};
+const configEnv={SITE_URL:testProduction,MIX_MATRIX_PREVIEW_URL:testPreview,STRIPE_SECRET_KEY:"sk_live_fake",STRIPE_WEBHOOK_SECRET:"whsec_fake_legacy",MIX_MATRIX_STRIPE_LIVE_KEY:"rk_live_fake_project",MIX_MATRIX_STRIPE_LIVE_WEBHOOK_SECRET:"whsec_fake_live_project",MIX_MATRIX_STRIPE_TEST_KEY:"rk_test_fake",MIX_MATRIX_STRIPE_TEST_WEBHOOK_SECRET:"whsec_fake_test"};
 test("preview selects dedicated test key and test webhook without relying on runtime context",()=>{
   assert.deepEqual(stripeDeployment(testPreview+"/api/projects",configEnv),{key:"rk_test_fake",webhookSecret:"whsec_fake_test",site:testPreview,mode:"test"});
   assert.throws(()=>stripeDeployment(testPreview,{...configEnv,MIX_MATRIX_STRIPE_TEST_KEY:undefined}),/dedicated Stripe test key/);
   assert.throws(()=>stripeDeployment(testPreview,{...configEnv,MIX_MATRIX_STRIPE_TEST_KEY:"rk_live_fake"}),/dedicated Stripe test key/);
 });
-test("existing production key and origin remain unchanged",()=>{
-  assert.deepEqual(stripeDeployment(testProduction+"/api/projects",{...configEnv,CONTEXT:"production"}),{key:"sk_live_fake",webhookSecret:"whsec_fake_live",site:testProduction,mode:"live"});
+test("production uses a separate restricted live key and webhook; legacy credentials are untouched",()=>{
+  assert.deepEqual(stripeDeployment(testProduction+"/api/projects",{...configEnv,CONTEXT:"production"}),{key:"rk_live_fake_project",webhookSecret:"whsec_fake_live_project",site:testProduction,mode:"live"});
+  assert.throws(()=>stripeDeployment(testProduction,{...configEnv,MIX_MATRIX_STRIPE_LIVE_KEY:undefined}),/restricted Stripe live key/);
+  assert.throws(()=>stripeDeployment(testProduction,{...configEnv,MIX_MATRIX_STRIPE_LIVE_KEY:"rk_test_fake"}),/restricted Stripe live key/);
 });
 test("mismatched preview origin and production route in deploy-preview context fail closed",()=>{
   assert.throws(()=>stripeDeployment("https://other.example",configEnv),/origin/);
