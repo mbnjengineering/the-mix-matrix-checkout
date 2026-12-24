@@ -28,7 +28,7 @@ Stripe Checkout collects payment securely. Netlify Blobs stores quotes and the p
 **Current production behavior stays unchanged by default.** Until `PROJECT_PAYMENTS_ENABLED=true`, the legacy full-pay checkout works at the same address and the new client-payment features remain hidden in production. A Netlify Deploy Preview with the flag off displays the proposed payment choices but disables checkout for safe review. Do not turn on the flag before every other setting, test-mode test and approval is complete.
 
 1. Open the review branch or draft PR in GitHub. Use Netlify's Deploy Preview or a separate test project linked to the branch. The existing public address is https://themixmatrixcheckout.netlify.app/.
-2. In Netlify **Project configuration → Environment variables**, set these for the *Functions* scope and the appropriate context. Use test-only values in Deploy Previews. Do not show any secret to ChatGPT or commit them to GitHub.
+2. In Netlify **Project configuration → Environment variables**, set these for the *Functions* scope when granular scopes are available; otherwise keep the plan's default secret-compatible scopes, including Functions. Choose **Different value for each deploy context** and fill **Deploy Previews only** for all new test settings. Keep existing production variables untouched. Use test-only values in Deploy Previews. Do not show any secret to ChatGPT or commit them to GitHub.
 
 | Variable | Value |
 | --- | --- |
@@ -47,7 +47,7 @@ Netlify's new request-based Functions API supplies the Blobs runtime context. No
 3. In the matching Stripe test dashboard, create a webhook event destination for:
    `https://YOUR-TEST-PREVIEW/.netlify/functions/stripe-webhook`
    Select these event types: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.updated`, and `charge.dispute.closed`. Copy its signing secret securely to Netlify. The webhook verifies its signature and mode, then re-reads Stripe data to avoid trusting stale event payloads. Stripe receipts depend on account configuration; the PaymentIntent also sets the client's receipt email. Client/admin pages support explicit balance refresh.
-4. Enable the flag in test context only; redeploy the preview.
+4. Enable the flag in test context only; retry the latest **Deploy Preview** build (or push a test-branch change) so the new settings take effect. Do not retry or publish a production deploy for testing.
 5. Verify on mobile and desktop:
    - 5 stem mixes = $1,500 subtotal, $225 savings, $1,275 locked total; deposit $637.50.
    - Select flexible amount $200, create a project, copy its private link. Complete Stripe Checkout using Stripe's test card from https://docs.stripe.com/testing.
