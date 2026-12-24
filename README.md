@@ -32,11 +32,14 @@ Stripe Checkout collects payment securely. Netlify Blobs stores quotes and the p
 
 | Variable | Value |
 | --- | --- |
-| `STRIPE_SECRET_KEY` | Your existing Stripe secret key. **Use a test-mode key in previews**, and production live key only after approval. |
-| `SITE_URL` | Exact deployment origin, e.g. https://themixmatrixcheckout.netlify.app/ in production; use exact preview origin for test when DEPLOY_PRIME_URL is unavailable. |
+| `STRIPE_SECRET_KEY` | Existing production Stripe key. Leave unchanged during preview testing. |
+| `MIX_MATRIX_STRIPE_TEST_KEY` | Dedicated restricted Stripe test key (`rk_test_`), Deploy Previews only. |
+| `SITE_URL` | Existing production origin, https://themixmatrixcheckout.netlify.app/. Leave unchanged during preview testing. |
+| `MIX_MATRIX_PREVIEW_URL` | Exact preview origin (e.g. https://deploy-preview-1--themixmatrixcheckout.netlify.app), Deploy Previews only. |
 | `MIX_MATRIX_PROJECT_SECRET` | Independently generated random 32-byte (64 hex character) secret; keep in approved secret storage. |
 | `MIX_MATRIX_ADMIN_KEY` | Different random 32-byte (64 hex character) access key. Save in your password manager, not in GitHub. This is entered on the private dashboard. |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret from the correct Stripe endpoint and matching test/live mode. Prefix `whsec_`. |
+| `STRIPE_WEBHOOK_SECRET` | Production webhook signing secret. Leave unchanged during preview testing. |
+| `MIX_MATRIX_STRIPE_TEST_WEBHOOK_SECRET` | Signing secret (`whsec_`) from the test webhook endpoint, Deploy Previews only. |
 | `PROJECT_PAYMENTS_ENABLED` | Set to `true` only for the deployment context intended to use the new system. |
 
 Netlify's new request-based Functions API supplies the Blobs runtime context. No public API key or database connection string is added. Test and live records use different Blobs store names. Preview deployments fail closed if a live Stripe key is configured or the request origin and configured site origin differ. Live payments are limited to the verified existing Netlify production address.
