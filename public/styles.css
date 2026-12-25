@@ -45,10 +45,11 @@ button, input, textarea { font: inherit; }
   backdrop-filter: blur(7px);
 }
 
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-size: 0.86rem; font-weight: 800; letter-spacing: 0.03em; text-decoration: none; text-transform: uppercase; }
-.brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-bright); font-size: 0.65rem; letter-spacing: -0.1em; }
-.brand:hover { color: var(--accent-bright); }
-.brand-header { margin-top: 32px; }
+/* Preserve the provided artwork; adapt its monochrome appearance for the dark site. */
+.brand { display: block; width: fit-content; color: var(--text); text-decoration: none; border-radius: 8px; margin-bottom: 24px; }
+.brand:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 5px; }
+.brand-logo { display: block; width: clamp(96px, 25vw, 116px); height: auto; aspect-ratio: 1; overflow: hidden; }
+.brand-header { margin-top: 0; }
 .eyebrow, .step { margin: 0; color: var(--accent-bright); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 h1 { max-width: 630px; margin: 9px 0 12px; color: #f0f0f1; font-size: clamp(2.1rem, 6vw, 4rem); font-weight: 900; letter-spacing: -0.06em; line-height: 0.96; }
 .intro { max-width: 610px; margin: 0; color: var(--muted); font-size: 1.02rem; line-height: 1.6; }
@@ -112,7 +113,7 @@ textarea { resize: vertical; min-height: 124px; line-height: 1.5; }
 .card-footer a:hover { color: var(--accent-bright); }
 .confirmation-shell { min-height: 100vh; }
 .confirmation-card { max-width: 680px; }
-.confirmation-card .eyebrow { margin-top: 42px; }
+.confirmation-card .eyebrow { margin-top: 0; }
 .return-button { width: fit-content; margin-top: 28px; padding-inline: 22px; }
 
 @media (max-width: 580px) {
